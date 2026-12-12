@@ -1,0 +1,12 @@
+# Search hidden files and directories by default.
+--hidden
+
+# Skip .git metadata when searching hidden files.
+--glob=!.git/*
+
+# Case-insensitive unless uppercase characters appear in the pattern.
+--smart-case
+
+# Avoid flooding the terminal on minified single-line files.
+--max-columns=200
+--max-columns-preview

@@ -1,0 +1,52 @@
+# Starship prompt configuration (works across Bash and Zsh without Nerd Font requirements).
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+command_timeout = 1000
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+
+[directory]
+truncation_length = 4
+truncate_to_repo = true
+read_only = " [ro]"
+
+[git_branch]
+symbol = "git:"
+format = "on [$symbol$branch(:$remote_branch)]($style) "
+
+[git_status]
+format = '([\[$all_status$ahead_behind\]]($style) )'
+
+[git_metrics]
+disabled = false
+only_nonzero_diffs = true
+
+# Shows execution time of the previous command (set min_time = 0 to display for every command).
+[cmd_duration]
+min_time = 100
+show_milliseconds = true
+format = "took [$duration]($style) "
+
+[status]
+disabled = false
+symbol = "exit:"
+recognize_signal_code = true
+format = '([\[$symbol$status\]]($style) )'
+
+[python]
+symbol = "py "
+
+[nodejs]
+symbol = "node "
+
+[golang]
+symbol = "go "
+
+[rust]
+symbol = "rs "
+
+[docker_context]
+symbol = "docker "
