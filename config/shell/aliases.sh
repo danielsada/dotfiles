@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared aliases for interactive Bash and Zsh shells.
 
 # Django shortcut carried forward from initial .bashrc.

@@ -1,0 +1,31 @@
+# Shared Git defaults, linked to ~/.config/git/config by install.sh.
+# Keep identity, credentials, and machine-specific settings in ~/.gitconfig.
+# Git reads ~/.gitconfig after this file, so local values win.
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[push]
+	autoSetupRemote = true
+
+[rebase]
+	autoStash = true
+
+[fetch]
+	prune = true
+
+[alias]
+	st = status -sb
+	co = checkout
+	sw = switch
+	br = branch
+	cm = commit -m
+	amend = commit --amend --no-edit
+	unstage = restore --staged
+	last = log -1 HEAD --stat
+	lg = log --graph --date=short --pretty=format:'%C(yellow)%h%C(reset) %C(cyan)%ad%C(reset) %s%C(auto)%d%C(reset) %C(dim)%an%C(reset)'
+	# Squash-merge the current branch's PR and delete the branch locally and on GitHub.
+	pr-merge = !gh pr merge --squash --delete-branch

@@ -110,7 +110,7 @@ install_linux_packages() {
     info "Installing packages via apt-get..."
     if run_privileged env DEBIAN_FRONTEND=noninteractive apt-get update -y; then
       pkgs=""
-      for candidate in zsh git curl unzip jq fzf ripgrep fd-find bat tree zoxide; do
+      for candidate in zsh git curl unzip jq fzf ripgrep fd-find bat tree zoxide gh shellcheck; do
         if [ "$DRY_RUN" = "1" ] || apt-cache show "$candidate" >/dev/null 2>&1; then
           pkgs="$pkgs $candidate"
         fi
@@ -123,15 +123,15 @@ install_linux_packages() {
     fi
   elif command -v dnf >/dev/null 2>&1; then
     info "Installing packages via dnf..."
-    run_privileged dnf install -y zsh git curl unzip jq fzf ripgrep fd-find bat tree zoxide || \
+    run_privileged dnf install -y zsh git curl unzip jq fzf ripgrep fd-find bat tree zoxide gh ShellCheck || \
       warn "dnf install encountered an error; continuing with fallbacks."
   elif command -v pacman >/dev/null 2>&1; then
     info "Installing packages via pacman..."
-    run_privileged pacman -Sy --noconfirm --needed zsh git curl unzip jq fzf ripgrep fd bat tree zoxide starship || \
+    run_privileged pacman -Sy --noconfirm --needed zsh git curl unzip jq fzf ripgrep fd bat tree zoxide starship github-cli shellcheck || \
       warn "pacman install encountered an error; continuing with fallbacks."
   elif command -v apk >/dev/null 2>&1; then
     info "Installing packages via apk..."
-    run_privileged apk add --no-cache bash zsh git curl unzip jq fzf ripgrep fd bat tree zoxide starship || \
+    run_privileged apk add --no-cache bash zsh git curl unzip jq fzf ripgrep fd bat tree zoxide starship github-cli shellcheck || \
       warn "apk add encountered an error; continuing with fallbacks."
   else
     warn "Supported Linux package manager (apt-get, dnf, pacman, apk) was unavailable."
@@ -259,6 +259,18 @@ link_file "$DOTFILES_DIR/config/starship.toml" "$XDG_CONFIG_HOME/starship.toml"
 link_file "$DOTFILES_DIR/config/shell/env.sh" "$XDG_CONFIG_HOME/shell/env.sh"
 link_file "$DOTFILES_DIR/config/shell/aliases.sh" "$XDG_CONFIG_HOME/shell/aliases.sh"
 link_file "$DOTFILES_DIR/config/shell/functions.sh" "$XDG_CONFIG_HOME/shell/functions.sh"
+link_file "$DOTFILES_DIR/config/git/config" "$XDG_CONFIG_HOME/git/config"
+link_file "$DOTFILES_DIR/config/git/ignore" "$XDG_CONFIG_HOME/git/ignore"
+
+# Keep ~/.gitconfig as a private local file. `git config --global` writes there
+# instead of following the symlink above into this public repo.
+if [ ! -e "$HOME/.gitconfig" ]; then
+  info "Creating empty ~/.gitconfig for local Git settings"
+  run touch "$HOME/.gitconfig"
+fi
+if command -v git >/dev/null 2>&1 && git --version >/dev/null 2>&1 && [ -z "$(git config --global user.email 2>/dev/null || true)" ]; then
+  warn "Git identity is not set. Run: git config --global user.name \"Your Name\" && git config --global user.email you@example.com"
+fi
 
 if [ "$LINKS_ONLY" != "1" ] && [ "$SKIP_SKILLS" != "1" ] && [ -x "$DOTFILES_DIR/scripts/sync-skills.sh" ]; then
   if [ "$DRY_RUN" = "1" ]; then

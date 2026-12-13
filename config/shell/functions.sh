@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared interactive helper functions for Bash and Zsh.
 
 # Create a directory and enter it immediately.
@@ -79,6 +80,8 @@ fjq() {
     return 1
   fi
   local raw query
+  # fzf expands $_FJQ_FILE inside its preview command, not this shell.
+  # shellcheck disable=SC2016
   raw="$(
     printf '\n' | _FJQ_FILE="$1" fzf \
       --disabled \

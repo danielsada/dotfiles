@@ -8,6 +8,8 @@ Cross-platform shell configuration for macOS, Linux, and GitHub Codespaces, supp
 - **Prompt**: [Starship](https://starship.rs/) across both Zsh and Bash, with automatic fallback to Oh My Zsh `random` theme in Zsh and a Git-aware `PS1` in Bash
 - **Search & Navigation**: `fzf` (fuzzy finder), `rg` (ripgrep), `fd` (fast file finder), `tree` (directory tree viewer), and `zoxide` (`z` smart directory jumper)
 - **Inspection & Data**: `bat` (syntax-highlighted file viewer) and `jq` (JSON processor)
+- **Git & GitHub**: shared Git defaults and aliases (`config/git/config`), a global gitignore, and the `gh` CLI
+- **Linting**: `shellcheck`, run in CI on every push and pull request
 - **Copilot Skills & Reviewers**: `scripts/sync-skills.sh` fetches raw `.md` files on the fly into `~/.copilot/skills` and `~/.copilot/agents` without cloning repositories or downloading scripts
 
 ## Quick Start
@@ -52,6 +54,21 @@ Enable **Automatically install dotfiles** in your GitHub Codespaces settings and
 | `jqc` / `jqs` | Run `jq` with colorized output (`-C`) or sorted keys (`-S`) |
 | `pm` | Run `python3 manage.py` |
 
+### Git Defaults & Aliases
+
+`pull.rebase`, `push.autoSetupRemote`, `rebase.autoStash`, `fetch.prune`, and `init.defaultBranch = main` are on by default.
+
+| Alias | Description |
+| --- | --- |
+| `git st` | Short status with branch info |
+| `git lg` | One-line graph log with dates and authors |
+| `git co` / `git sw` / `git br` | `checkout` / `switch` / `branch` |
+| `git cm "msg"` | Commit with a message |
+| `git amend` | Amend the last commit without editing its message |
+| `git unstage <file>` | Remove a file from the index |
+| `git last` | Show the last commit with file stats |
+| `git pr-merge` | Squash-merge the current branch's PR with `gh` and delete the branch |
+
 ## Customization
 
 ### Switching Between Starship and Oh My Zsh Random Theme
@@ -69,6 +86,15 @@ Keep machine-specific paths, work settings, or tokens in untracked local files:
 - `~/.shellrc.local` loads in both Bash and Zsh.
 - `~/.bashrc.local` loads in Bash.
 - `~/.zshrc.local` loads in Zsh.
+- `~/.gitconfig` holds your Git identity, credentials, and overrides. The installer links shared Git settings to `~/.config/git/config` and keeps `~/.gitconfig` as a plain local file, so `git config --global` never writes into this repo.
+
+### Linting
+
+Run the same check as CI before pushing:
+
+```sh
+shellcheck install.sh scripts/*.sh .bashrc .bash_profile config/shell/*.sh
+```
 
 ## License
 
