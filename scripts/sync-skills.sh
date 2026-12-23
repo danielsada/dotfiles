@@ -215,7 +215,7 @@ github_api_get "repos/${AWESOME_REVIEWERS_REPO}/git/trees/${awesome_sha}?recursi
   | .path
   | select(endswith(".md"))
   | select(contains("..") | not)
-  | if . == ".github/skills/four-agent-review/SKILL.md" then
+  | if . == ".github/skills/four-agent-review/SKILL.md" or . == ".github/skills/four-agent-review-loop/SKILL.md" then
       "\(.)\t\(ltrimstr(".github/"))"
     elif startswith("plugins/copilot/awesome-reviewers/skills/") then
       "\(.)\tskills/\(ltrimstr("plugins/copilot/awesome-reviewers/skills/"))"

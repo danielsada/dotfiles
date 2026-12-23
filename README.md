@@ -26,7 +26,7 @@ Useful installer flags:
 - `./install.sh --links-only` symlinks the configuration files and skips package installation.
 - `./install.sh --skip-skills` skips syncing Copilot skills and agents.
 - `./scripts/sync-skills.sh` refreshes Copilot skills and reviewer agents on demand (`--latest` pulls `HEAD` for pinned third-party skill repos while still enforcing `.md`-only downloads).
-- Each sync also pulls the standalone `/four-agent-review` skill from the default branch of `danielsada/awesome-reviewers` into `~/.copilot/skills/four-agent-review/`.
+- Each sync also pulls the standalone `/four-agent-review` and `/four-agent-review-loop` skills from the default branch of `danielsada/awesome-reviewers` into `~/.copilot/skills/four-agent-review/` and `~/.copilot/skills/four-agent-review-loop/`.
 
 Existing files in `$HOME` are backed up with a `.bak.<timestamp>` suffix before symlinking. Re-running `./install.sh` is safe and idempotent.
 
