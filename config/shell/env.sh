@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared environment variables for Bash and Zsh.
 
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"

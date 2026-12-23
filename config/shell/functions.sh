@@ -1,8 +1,13 @@
+# shellcheck shell=bash
 # Shared interactive helper functions for Bash and Zsh.
 
 # Create a directory and enter it immediately.
 mkcd() {
-  [ -n "${1:-}" ] && mkdir -p "$1" && cd "$1"
+  if [ -z "${1:-}" ]; then
+    echo "Usage: mkcd <dir>" >&2
+    return 1
+  fi
+  mkdir -p "$1" && cd "$1" || return
 }
 
 # Fuzzy-find a file (with bat preview via FZF_DEFAULT_COMMAND) and open in $EDITOR.
@@ -34,7 +39,8 @@ fcd() {
   else
     dir="$(find "${1:-.}" -type d -not -path '*/.git*' 2>/dev/null | fzf --preview "$preview_cmd")" || return 0
   fi
-  [ -n "$dir" ] && cd "$dir"
+  [ -n "$dir" ] || return 0
+  cd "$dir" || return
 }
 
 # Search file contents with ripgrep + fzf + bat preview, opening the match in $EDITOR.
@@ -79,6 +85,8 @@ fjq() {
     return 1
   fi
   local raw query
+  # fzf expands $_FJQ_FILE inside its preview command, not this shell.
+  # shellcheck disable=SC2016
   raw="$(
     printf '\n' | _FJQ_FILE="$1" fzf \
       --disabled \

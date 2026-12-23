@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # ~/.bashrc: executed by bash(1) for interactive shells.
 
 _dotfiles_shell_dir="${XDG_CONFIG_HOME:-$HOME/.config}/shell"
