@@ -209,22 +209,32 @@ github_api_get "repos/${MATTPOCOCK_REPO}/git/trees/${mattpocock_sha}?recursive=1
 append_manifest_entries "$MATTPOCOCK_REPO" "$mattpocock_sha" "$TMP_WORK/mattpocock.tsv"
 
 info "Collecting Copilot skills and agents for $AWESOME_REVIEWERS_REPO (${awesome_sha%"${awesome_sha#????????}"})..."
+# Discover every skill directory (one containing SKILL.md) under the standalone and plugin skill
+# roots, plus every flat plugin agent, so new reviewers and skills sync without editing this script.
 github_api_get "repos/${AWESOME_REVIEWERS_REPO}/git/trees/${awesome_sha}?recursive=1" | jq -r '
-  .tree[]
-  | select(.type == "blob" and .mode == "100644")
-  | .path
-  | select(endswith(".md"))
-  | select(contains("..") | not)
-  | if . == ".github/skills/four-agent-review/SKILL.md" then
-      "\(.)\t\(ltrimstr(".github/"))"
-    elif startswith("plugins/copilot/awesome-reviewers/skills/") then
-      "\(.)\tskills/\(ltrimstr("plugins/copilot/awesome-reviewers/skills/"))"
-    elif startswith("plugins/copilot/awesome-reviewers/agents/") and endswith(".agent.md") then
-      "\(.)\tagents/\(ltrimstr("plugins/copilot/awesome-reviewers/agents/"))"
+  [
+    .tree[]
+    | select(.type == "blob" and .mode == "100644")
+    | .path
+    | select(endswith(".md"))
+    | select(contains("..") | not)
+  ] as $paths
+  | [
+      $paths[]
+      | select(test("^(\\.github/skills|plugins/copilot/awesome-reviewers/skills)/[^/]+/SKILL\\.md$"))
+      | sub("/SKILL\\.md$"; "")
+    ] as $skill_roots
+  | $paths[]
+  | . as $p
+  | if test("^plugins/copilot/awesome-reviewers/agents/[^/]+\\.agent\\.md$") then
+      "\($p)\tagents/\($p | ltrimstr("plugins/copilot/awesome-reviewers/agents/"))"
     else
-      empty
+      (first($skill_roots[] | select(. as $root | $p | startswith($root + "/"))) // empty) as $root
+      | "\($p)\tskills/\($root | split("/") | last)/\($p | ltrimstr($root + "/"))"
     end
 ' > "$TMP_WORK/awesome.tsv"
+duplicate_dest="$(cut -f2 "$TMP_WORK/awesome.tsv" | sort | uniq -d)"
+[ -z "$duplicate_dest" ] || die "Conflicting $AWESOME_REVIEWERS_REPO destinations: $duplicate_dest"
 append_manifest_entries "$AWESOME_REVIEWERS_REPO" "$awesome_sha" "$TMP_WORK/awesome.tsv"
 
 total_files="$(wc -l < "$MANIFEST" | tr -d ' ')"
